@@ -2,3 +2,4 @@
 *.db
 /data/dumps/
 .DS_Store
+/web/data

@@ -18,7 +18,8 @@
 
 ## v0.3 — the explorer
 
-- [ ] wordtrail.korayoner.dev: a word's journey across languages and centuries, in the browser
+- [x] Static explorer (`web/`): a word's trail and the nearest shared ancestor of two words, from precomputed shards
+- [ ] Serve it at wordtrail.korayoner.dev
 - [ ] Borrowing-flow map between languages and families, with coverage beside every number
 - [ ] Change between monthly builds: which etymologies were added or revised
 

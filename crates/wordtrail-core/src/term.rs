@@ -96,6 +96,33 @@ pub fn key(lang: &str, form: &str) -> String {
     form.nfd().filter(|c| !marks.iter().any(|(a, b)| (*a..=*b).contains(c))).nfc().collect()
 }
 
+/// A forgiving lookup form: the key with every combining mark (Latin,
+/// Greek, Cyrillic accents; Arabic and Hebrew vowel points) removed, the
+/// asterisk dropped, and lower-cased. Several terms can share it (`Rom` and
+/// `rom`); it is only used to find candidates, never as identity. The
+/// explorer computes the same in JavaScript (`web/app.js`).
+pub fn simplify(form: &str) -> String {
+    let form = clean_form(form);
+    let form = form.strip_prefix('*').unwrap_or(&form);
+    form.nfd()
+        .filter(|c| !matches!(*c, '\u{0300}'..='\u{036F}' | '\u{0591}'..='\u{05C7}' | '\u{064B}'..='\u{065F}' | '\u{0670}' | '\u{0640}'))
+        .flat_map(char::to_lowercase)
+        .collect::<String>()
+        .nfc()
+        .collect()
+}
+
+/// The explorer shard of a lookup: FNV-1a (32-bit) of `lang:simplified`
+/// modulo `shards`.
+pub fn shard(lang: &str, simplified: &str, shards: u32) -> u32 {
+    let mut h: u32 = 0x811c_9dc5;
+    for b in lang.bytes().chain(std::iter::once(b':')).chain(simplified.bytes()) {
+        h ^= u32::from(b);
+        h = h.wrapping_mul(0x0100_0193);
+    }
+    h % shards
+}
+
 /// Parses an `{{etymon}}` term reference: `lang:term<modifiers>`, or just
 /// `term` (then in `default_lang`). Returns `None` for an empty reference.
 pub fn parse_ref(reference: &str, default_lang: &str) -> Option<Term> {
@@ -144,6 +171,17 @@ mod tests {
         assert_eq!(key("en", "café"), "café");
         // Precomposed and decomposed input give the same key.
         assert_eq!(key("fr", "cafe\u{0301}"), key("fr", "café"));
+    }
+
+    #[test]
+    fn simplifies_for_lookup() {
+        assert_eq!(simplify("*krēǭ"), "kreo");
+        assert_eq!(simplify("Krähe"), "krahe");
+        assert_eq!(simplify("كِتَاب"), "كتاب");
+        assert_eq!(simplify("İstanbul"), "istanbul");
+        // Test vectors shared with web/app.js.
+        assert_eq!(shard("en", "coffee", 512), 0x506c_ca7c % 512);
+        assert_eq!(shard("tr", "kahve", 512), shard("tr", &simplify("Kahve"), 512));
     }
 
     #[test]

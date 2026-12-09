@@ -64,6 +64,16 @@ the text keeps saying "from" within one sentence, and never for entries
 that state their sources with structured `{{etymon}}` templates
 ([methodology](docs/METHODOLOGY.md#4-explicit-and-inferred-edges)).
 
+## In the browser
+
+[`web/`](web/) is a static explorer: pick a language, type a word, and see
+its trail; open *Compare* to find the nearest shared ancestor of two words.
+It has no server. `wordtrail export-web` precomputes the trails of every
+lemma with an etymology in 35 major and classical languages (about 1.4
+million) into 1,024 JSON shards, and the page fetches one shard per lookup.
+Diacritics can be left out when typing. It will be served at
+wordtrail.korayoner.dev, rebuilt on each data release.
+
 ## Coverage
 
 An edge that is missing means Wiktionary does not state it, not that the
@@ -97,6 +107,7 @@ does not read.
 | `wordtrail flows --into en` / `--from fr` | borrowing between languages |
 | `wordtrail coverage` | per language: lemmas, and how many have a recorded etymology |
 | `wordtrail sample --out sheet.csv` | a reproducible stratified sample of edges, each with the Wiktionary page that states it, for checking |
+| `wordtrail export-web --out web/data` | the explorer's data: precomputed trails in JSON shards |
 | `wordtrail stats` | size and provenance of a database |
 
 Every command except `build` takes `--db` (default `wordtrail.db`).

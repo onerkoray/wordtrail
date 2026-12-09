@@ -11,4 +11,4 @@ pub mod term;
 
 pub use extract::{Edge, Entry, Sense, Template, edges_of};
 pub use kind::Kind;
-pub use term::{Term, key, parse_ref};
+pub use term::{Term, key, parse_ref, shard, simplify};

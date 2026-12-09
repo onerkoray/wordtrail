@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>wordtrail · where words come from</title>
+<meta name="author" content="Koray Öner">
+<meta name="description" content="Trace any word back through the languages it passed through, from English Wiktionary's etymologies, rebuilt every month. Compare two words to find their nearest shared ancestor.">
+<meta property="og:title" content="wordtrail · where words come from">
+<meta property="og:description" content="A living etymology graph built from Wiktionary: trace a word's journey across languages and find what two words share.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314171d'/%3E%3Cpath d='M8 24 C10 16 15 18 16 12 S 22 7 24 8' fill='none' stroke='%237d93f0' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='24' r='2.6' fill='%23c88626'/%3E%3Ccircle cx='24' cy='8' r='2.6' fill='%23e6e8eb'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./" aria-label="wordtrail">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" class="logo-bg"/><path d="M8 24 C10 16 15 18 16 12 S 22 7 24 8" class="logo-path"/><circle cx="8" cy="24" r="2.6" class="logo-start"/><circle cx="24" cy="8" r="2.6" class="logo-end"/></svg>
+      <span>wordtrail</span>
+      <small>where words come from</small>
+    </a>
+    <span class="chip" id="source" title="The Wiktionary dump this page was built from">loading…</span>
+    <div class="right">
+      <a class="iconbtn" href="https://github.com/onerkoray/wordtrail/blob/main/docs/METHODOLOGY.md" aria-label="Methodology" title="Methodology"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7.5L13 5v8.5H3z M10.5 2.5V5H13 M5.5 8h5 M5.5 10.5h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></a>
+      <button class="iconbtn" id="theme" aria-label="Theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+      <a class="iconbtn" href="https://github.com/onerkoray/wordtrail" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.72 1.23 1.88.87 2.34.67.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+    </div>
+  </header>
+
+  <main class="main">
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="row">
+        <select id="lang" aria-label="Language"></select>
+        <input id="word" placeholder="a word, e.g. coffee" spellcheck="false" aria-label="Word">
+        <button type="submit" class="primary">Trace</button>
+      </div>
+      <details id="cmp">
+        <summary>Compare with another word</summary>
+        <div class="row">
+          <select id="lang2" aria-label="Second language"></select>
+          <input id="word2" placeholder="e.g. Vater" spellcheck="false" aria-label="Second word">
+        </div>
+      </details>
+      <p class="examples">Try <button type="button" data-q="en:coffee">coffee</button> <button type="button" data-q="tr:kitap">kitap</button> <button type="button" data-q="en:kiosk">kiosk</button> <button type="button" data-q="en:wheel|hi:चक्र">wheel ↔ चक्र</button> <button type="button" data-q="en:night|fr:nuit">night ↔ nuit</button></p>
+    </form>
+    <section id="result" aria-live="polite"></section>
+    <p class="legend"><i class="k inherited"></i>inherited <i class="k borrowing"></i>borrowed <i class="k root"></i>root <i class="k other"></i>derived, compound and other · dashed: linked from prose, not stated by a template</p>
+  </main>
+
+  <aside class="side">
+    <h2>Borrowing between languages</h2>
+    <p class="note">Edges in Wiktionary, not shares of a vocabulary: read them next to coverage.</p>
+    <ol id="flows"></ol>
+    <h2>Coverage</h2>
+    <p class="note">Lemmas with a recorded etymology.</p>
+    <table id="coverage"></table>
+  </aside>
+
+  <footer class="foot">
+    <span>Built by <a href="https://korayoner.dev/koray-oner/">Koray Öner</a></span>
+    <span class="grow">Etymologies by <a href="https://en.wiktionary.org">Wiktionary contributors</a>, CC BY-SA 4.0 · extracted by <a href="https://kaikki.org">kaikki.org</a> / wiktextract</span>
+    <a href="https://github.com/onerkoray/wordtrail/releases">Data releases</a>
+  </footer>
+</div>
+</body>
+</html>

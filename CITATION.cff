@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use wordtrail or a database it built, please cite it as below, and credit Wiktionary's contributors."
+title: "wordtrail: a living etymology graph built from Wiktionary"
+type: software
+authors:
+  - family-names: "Öner"
+    given-names: "Koray"
+repository-code: "https://github.com/onerkoray/wordtrail"
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - etymology
+  - Wiktionary
+  - lexical borrowing
+  - historical linguistics
+  - knowledge graph
+references:
+  - type: conference-paper
+    title: "Wiktextract: Wiktionary as Machine-Readable Structured Data"
+    authors:
+      - family-names: Ylonen
+        given-names: Tatu
+    conference:
+      name: "Language Resources and Evaluation Conference (LREC)"
+    year: 2022
+  - type: conference-paper
+    title: "Etymological Wordnet: Tracing the History of Words"
+    authors:
+      - family-names: de Melo
+        given-names: Gerard
+    conference:
+      name: "Language Resources and Evaluation Conference (LREC)"
+    year: 2014
+  - type: conference-paper
+    title: "Methodological Aspects of Developing and Managing an Etymological Lexical Resource: Introducing EtymDB-2.0"
+    authors:
+      - family-names: Fourrier
+        given-names: Clémentine
+      - family-names: Sagot
+        given-names: Benoît
+    conference:
+      name: "Language Resources and Evaluation Conference (LREC)"
+    year: 2020

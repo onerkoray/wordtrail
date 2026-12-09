@@ -1,0 +1,50 @@
+name: Build the graph
+
+# Monthly full build from the kaikki.org English Wiktionary dump. Until the
+# first data release the database is kept as a workflow artifact; publishing
+# (release + DOI) is added in v0.2.
+on:
+  schedule:
+    - cron: "41 4 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-graph
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo +stable build --locked --release -p wordtrail
+      - name: Build from the latest dump
+        run: |
+          url=https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz
+          dumped=$(curl -fsSI "$url" | awk -F': ' 'tolower($1)=="last-modified"{print $2}' | tr -d '\r')
+          day=$(date -u -d "$dumped" +%F)
+          echo "day=$day" >> "$GITHUB_ENV"
+          curl -fsSL "$url" | gunzip | target/release/wordtrail build --input - --db wordtrail.db \
+            --source "kaikki.org raw-wiktextract-data.jsonl.gz (English Wiktionary, all languages), dump of $day"
+      - name: Summary
+        run: |
+          {
+            echo '```'
+            target/release/wordtrail stats --db wordtrail.db
+            target/release/wordtrail flows --db wordtrail.db --limit 25
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: gzip -9 wordtrail.db
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wordtrail-${{ env.day }}
+          path: wordtrail.db.gz
+          retention-days: 90

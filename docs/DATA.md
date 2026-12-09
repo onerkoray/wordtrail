@@ -1,0 +1,39 @@
+# The database
+
+`wordtrail build` writes one SQLite file. Its layout is versioned by
+`meta.schema_version` (currently **1**).
+
+```sql
+meta(key TEXT PRIMARY KEY, value TEXT)            -- source dump, schema and tool version
+languages(code TEXT PRIMARY KEY, name, kind)      -- kind: language | etymology | family | entry
+terms(id INTEGER PRIMARY KEY, lang, key, form,    -- one row per (lang, key)
+      has_entry INTEGER)                          -- 1 when the term has its own Wiktionary entry
+edges(child, parent, kind, inferred, sources)     -- PRIMARY KEY (child, parent, kind)
+```
+
+- `terms.form` is the entry's page title when the term has an entry,
+  otherwise the first form seen in a reference. `terms.key` is the identity
+  key ([METHODOLOGY.md §2](METHODOLOGY.md#2-terms)). An empty form is an
+  unspecified term of the language.
+- `edges.kind` is one of the relation names in
+  [METHODOLOGY.md §3](METHODOLOGY.md#3-relations). `inferred = 1` marks links
+  made from the order of prose templates (§4). `sources` counts how many
+  statements gave the edge.
+- `languages.kind = 'entry'` marks codes found only in the dump, not in the
+  bundled table.
+
+Example: everything English borrowed from Ottoman Turkish, with the source
+form:
+
+```sql
+SELECT c.form, p.form FROM edges e
+JOIN terms c ON c.id = e.child JOIN terms p ON p.id = e.parent
+WHERE c.lang = 'en' AND p.lang = 'ota' AND e.kind = 'borrowed';
+```
+
+## Licence
+
+A database is derived from English Wiktionary and is released under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit
+"Wiktionary contributors" and link to https://en.wiktionary.org, as
+[NOTICE](../NOTICE) says. The code that builds it is Apache-2.0.

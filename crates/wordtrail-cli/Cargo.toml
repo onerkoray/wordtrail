@@ -1,0 +1,28 @@
+[package]
+name = "wordtrail"
+description = "Trace where words come from: a living etymology graph built from Wiktionary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+
+[[bin]]
+name = "wordtrail"
+path = "src/main.rs"
+
+[dependencies]
+wordtrail-core.workspace = true
+wordtrail-store.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+flate2.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

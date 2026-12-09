@@ -1,0 +1,26 @@
+# Roadmap
+
+## v0.1 — foundations (this release)
+
+- [x] Typed relations from structured etymons and prose templates, explicit vs inferred
+- [x] Term identity following Wiktionary page titles for the languages where it matters most
+- [x] SQLite graph with provenance; `trail`, `descend`, `relate`, `flows`, `stats`
+- [x] First full build from the complete English Wiktionary dump
+
+## v0.2 — first data release
+
+- [ ] Monthly rebuild following kaikki.org dumps, published with a DOI
+- [ ] Edge-precision sample (300 edges) and per-language coverage report ([METHODOLOGY.md §7](docs/METHODOLOGY.md#7-validation-plan))
+- [ ] Entry-name rules generated from Wiktionary's language data instead of the built-in list
+- [ ] Sense-level nodes from structured etymon ids
+
+## v0.3 — the explorer
+
+- [ ] wordtrail.korayoner.dev: a word's journey across languages and centuries, in the browser
+- [ ] Borrowing-flow map between languages and families, with coverage beside every number
+- [ ] Change between monthly builds: which etymologies were added or revised
+
+## Later
+
+- [ ] Other Wiktionary editions (kaikki.org publishes several)
+- [ ] Dates from `{{etydate}}` and first attestations, for trails in time

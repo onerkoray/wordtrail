@@ -43,6 +43,9 @@ whether Wiktionary stated it or wordtrail inferred it.
 > Wiktionary templates; the other 4% are marked as inferred. Edge precision
 > has not been measured yet: the 300-edge review sheet is in
 > [validation/](validation/) ([plan](docs/METHODOLOGY.md#7-validation-plan)).
+> The database is published as release
+> [`data-2026-10-30`](https://github.com/onerkoray/wordtrail/releases/tag/data-2026-10-30)
+> (367 MB gzipped, SHA-256 alongside).
 
 ## What is in the graph
 

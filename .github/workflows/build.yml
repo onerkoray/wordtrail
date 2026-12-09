@@ -75,6 +75,25 @@ jobs:
           gh release create "$tag" "wordtrail-$day.db.gz" "wordtrail-$day.db.gz.sha256" --target "$GITHUB_SHA" \
             --title "Data $day (English Wiktionary dump of $day)" --notes-file notes.md
           gh workflow run site.yml --ref main
+      # The release's source code is archived by Zenodo's GitHub integration;
+      # the database goes to a dataset record of its own, one version per
+      # release. Needs the ZENODO_TOKEN secret; the version stays a draft for
+      # review unless the repository variable ZENODO_PUBLISH is "true".
+      - name: Deposit the database on Zenodo
+        if: env.PUBLISH == 'true'
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          ZENODO_PUBLISH: ${{ vars.ZENODO_PUBLISH }}
+        run: |
+          publish=""
+          [ "$ZENODO_PUBLISH" = "true" ] && publish="--publish"
+          scripts/zenodo_deposit.py \
+            --title "wordtrail: an etymology graph built from English Wiktionary" \
+            --version "$day" --description-file notes.md --license cc-by-sa-4.0 \
+            --keyword etymology --keyword Wiktionary --keyword "lexical borrowing" --keyword "historical linguistics" \
+            --related https://github.com/onerkoray/wordtrail \
+            --derived-from https://en.wiktionary.org --derived-from https://kaikki.org \
+            --file "wordtrail-$day.db.gz" --file "wordtrail-$day.db.gz.sha256" $publish
       - if: env.PUBLISH != 'true'
         uses: actions/upload-artifact@v7
         with:

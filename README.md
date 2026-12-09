@@ -10,8 +10,11 @@ English coffee
     ← borrowed Italian caffè
       ← borrowed Ottoman Turkish قهوه
         ← borrowed Arabic قهوة
+          ← root Arabic ق ه ي
+          ← root Arabic خ م ر
         ← derived Persian قهوه (linked from prose)
-  ← root Arabic ق ه ي
+          ← borrowed Arabic قهوة …
+  ← root Arabic ق ه ي …
 
 $ wordtrail relate en:night fr:nuit
 Proto-Indo-European *nókʷts — 5 step(s) from en:night, 5 from fr:nuit

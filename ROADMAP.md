@@ -9,7 +9,8 @@
 
 ## v0.2 — first data release
 
-- [ ] Monthly rebuild following kaikki.org dumps, published with a DOI
+- [x] Monthly rebuild following kaikki.org dumps, published as releases `data-YYYY-MM-DD`
+- [ ] A DOI for each release (Zenodo)
 - [x] Per-language coverage report (`wordtrail coverage`) and a reproducible 300-edge review sheet ([validation/](validation/))
 - [ ] Review the sheet and publish per-stratum precision ([METHODOLOGY.md §7](docs/METHODOLOGY.md#7-validation-plan))
 - [ ] Entry-name rules generated from Wiktionary's language data instead of the built-in list

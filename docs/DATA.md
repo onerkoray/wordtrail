@@ -34,6 +34,13 @@ JOIN terms c ON c.id = e.child JOIN terms p ON p.id = e.parent
 WHERE c.lang = 'en' AND p.lang = 'ota' AND e.kind = 'borrowed';
 ```
 
+## Releases
+
+A database is built every month from the newest kaikki.org dump and
+published as a GitHub release `data-YYYY-MM-DD`, named after the dump's
+date: `wordtrail-YYYY-MM-DD.db.gz` and its SHA-256 checksum, with the
+statistics, coverage and largest borrowing flows in the release notes.
+
 ## Licence
 
 A database is derived from English Wiktionary and is released under

@@ -1,12 +1,17 @@
 name: Build the graph
 
-# Monthly full build from the kaikki.org English Wiktionary dump. Until the
-# first data release the database is kept as a workflow artifact; publishing
-# (release + DOI) is added in v0.2.
+# Monthly full build from the kaikki.org English Wiktionary dump, published
+# as a GitHub release `data-YYYY-MM-DD` (named after the dump's date) with
+# the gzipped SQLite database, its checksum and a summary.
 on:
   schedule:
     - cron: "41 4 3 * *"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a release (false: keep the database as a workflow artifact only)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -19,6 +24,11 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
+    permissions:
+      contents: write   # create the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,14 +47,37 @@ jobs:
       - name: Summary
         run: |
           {
+            echo "wordtrail database built from the kaikki.org dump of English Wiktionary (all languages) of $day."
+            echo
+            echo "Licence: CC BY-SA 4.0, credit Wiktionary contributors ([NOTICE](https://github.com/onerkoray/wordtrail/blob/main/NOTICE)). Layout: [docs/DATA.md](https://github.com/onerkoray/wordtrail/blob/main/docs/DATA.md)."
+            echo
             echo '```'
             target/release/wordtrail stats --db wordtrail.db
+            echo
+            target/release/wordtrail coverage --db wordtrail.db --limit 25
+            echo
             target/release/wordtrail flows --db wordtrail.db --limit 25
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - run: gzip -9 wordtrail.db
-      - uses: actions/upload-artifact@v7
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+          gzip -9 wordtrail.db
+          mv wordtrail.db.gz "wordtrail-$day.db.gz"
+          sha256sum "wordtrail-$day.db.gz" > "wordtrail-$day.db.gz.sha256"
+      - name: Publish
+        if: env.PUBLISH == 'true'
+        run: |
+          tag="data-$day"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published (same dump); nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh release create "$tag" "wordtrail-$day.db.gz" "wordtrail-$day.db.gz.sha256" --target "$GITHUB_SHA" \
+            --title "Data $day (English Wiktionary dump of $day)" --notes-file notes.md
+      - if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: wordtrail-${{ env.day }}
-          path: wordtrail.db.gz
-          retention-days: 90
+          path: |
+            wordtrail-${{ env.day }}.db.gz
+            wordtrail-${{ env.day }}.db.gz.sha256
+          retention-days: 30

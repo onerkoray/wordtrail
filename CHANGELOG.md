@@ -4,6 +4,7 @@
 
 ### Added
 
+- Monthly build workflow publishes `data-YYYY-MM-DD` releases (gzipped database, SHA-256, stats, coverage and borrowing flows in the notes), named after the dump's date and skipped when that dump is already published.
 - `wordtrail-core`: relation kinds, term identity keys, edges from structured etymons (`{{etymon}}`, `{{ety}}`) and prose templates, with inferred links limited to one sentence.
 - `wordtrail-store`: streaming SQLite builder with edge merging and provenance; ancestry, descendant, shared-ancestor and borrowing-flow queries.
 - `wordtrail` CLI: `build`, `trail`, `descend`, `relate`, `flows`, `stats`.

@@ -17,6 +17,8 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::io::BufRead;
 use std::path::Path;
 
+pub mod export;
+
 use anyhow::{Context, Result, bail};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
@@ -54,7 +56,7 @@ pub struct BuildReport {
 
 /// Builds a new database from wiktextract entries.
 pub struct Builder {
-    db: Connection,
+    pub(crate) db: Connection,
     ids: HashMap<(String, String), i64>,
     entry_terms: HashSet<i64>,
     lemma_terms: HashSet<i64>,
@@ -274,7 +276,7 @@ pub fn wiktionary_url(n: &Node) -> String {
 
 /// A read-only handle on a built database.
 pub struct Store {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 
 impl Store {
@@ -683,6 +685,29 @@ not json
             has_entry: false,
         };
         assert_eq!(wiktionary_url(&pgmc), "https://en.wiktionary.org/wiki/Reconstruction:Proto-Germanic/krēǭ");
+    }
+
+    #[test]
+    fn exports_shards_the_page_can_find() {
+        let (d, path, _) = build();
+        let s = Store::open(&path).unwrap();
+        let out = d.path().join("web");
+        let langs = vec!["en".to_string(), "de".to_string()];
+        let r = s
+            .export_web(&out, &export::ExportSettings { languages: &langs, shards: 8, max_depth: 10, max_steps: 100 })
+            .unwrap();
+        assert_eq!(r.terms, 4, "crow, crown, beef, Krähe");
+        let sh = wordtrail_core::shard("en", &wordtrail_core::simplify("crow"), 8);
+        let text = std::fs::read_to_string(out.join(format!("t/{sh:04}.json"))).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let crow = &v["t"]["en:crow"];
+        let root = crow[0].as_u64().unwrap() as usize;
+        assert_eq!(v["n"][root], serde_json::json!(["en", "crow", 1]));
+        assert!(crow[1].as_array().unwrap().len() >= 12, "at least three steps of four numbers");
+        let meta: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(out.join("meta.json")).unwrap()).unwrap();
+        assert_eq!(meta["shards"], 8);
+        assert_eq!(meta["names"]["gem-pro"], "Proto-Germanic");
     }
 
     #[test]

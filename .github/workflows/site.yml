@@ -1,0 +1,97 @@
+name: Explorer (GitHub Pages)
+
+# Builds the explorer on the newest data release (or, before the first
+# release, on the test fixture) and deploys it once GitHub Pages is on.
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'crates/**', 'Cargo.*', '.github/workflows/site.yml']
+  pull_request:
+    paths: ['web/**', 'crates/**', 'Cargo.*', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordtrail-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      artifact: ${{ steps.package.outputs.name }}
+      enabled: ${{ steps.pages.outputs.enabled }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo +stable build --locked --release -p wordtrail
+      - name: Export the newest data release
+        run: |
+          tag=$(gh release list --limit 50 --json tagName --jq '[.[] | select(.tagName | startswith("data-"))][0].tagName // ""')
+          if [ -n "$tag" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+            day=${tag#data-}
+            gh release download "$tag" --dir "$RUNNER_TEMP/db"
+            (cd "$RUNNER_TEMP/db" && sha256sum --check --strict "wordtrail-$day.db.gz.sha256")
+            gunzip "$RUNNER_TEMP/db/wordtrail-$day.db.gz"
+            target/release/wordtrail export-web --db "$RUNNER_TEMP/db/wordtrail-$day.db" --out web/data
+            node web/smoke.mjs en coffee
+            echo "Explorer built on $tag." >> "$GITHUB_STEP_SUMMARY"
+          else
+            target/release/wordtrail build --input tests/fixtures/sample.jsonl --db "$RUNNER_TEMP/fixture.db" --source "test fixture"
+            target/release/wordtrail export-web --db "$RUNNER_TEMP/fixture.db" --out web/data --langs en,de,fr --shards 16
+            node web/smoke.mjs en crow
+            echo "No data release used (pull request, or none published yet): built on the test fixture." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Prepare public files
+        id: package
+        run: |
+          mkdir site
+          cp -r web/index.html web/style.css web/app.js web/lookup.js web/theme.js web/fonts web/data site/
+          echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: site
+      # Deploying needs GitHub Pages turned on in the repository settings
+      # (Source: GitHub Actions). Until it is, the page is built and checked
+      # but not published, and the run stays green.
+      - name: Is GitHub Pages turned on?
+        id: pages
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "GitHub Pages is not turned on for this repository; the page was built but not deployed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.enabled == 'true'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}

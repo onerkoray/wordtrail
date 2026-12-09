@@ -9,6 +9,11 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use wordtrail_store::{Builder, Store, Trail};
 
+/// Languages the published explorer covers: the largest by lemmas with an
+/// etymology, plus the classical sources most trails pass through.
+const DEFAULT_WEB_LANGUAGES: &str =
+    "en,de,fr,es,it,pt,nl,sv,da,nb,fi,pl,cs,ro,hu,ru,uk,el,tr,ota,az,fa,ar,he,hi,ja,ko,la,grc,ang,enm,fro,non,got,sa";
+
 /// Wiktionary's language codes, bundled (CC BY-SA 4.0; see NOTICE).
 const LANGUAGES: &str = include_str!("../../../data/languages.tsv");
 
@@ -100,6 +105,24 @@ enum Command {
         seed: u32,
         #[arg(long)]
         out: PathBuf,
+    },
+    /// Write the browser explorer's data: precomputed trails for the lemmas
+    /// of the given languages, in JSON shards, plus meta.json.
+    ExportWeb {
+        #[arg(long, default_value = "wordtrail.db")]
+        db: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        /// Language codes whose lemmas get a trail.
+        #[arg(long, value_delimiter = ',', default_value = DEFAULT_WEB_LANGUAGES)]
+        langs: Vec<String>,
+        #[arg(long, default_value_t = 1024)]
+        shards: u32,
+        #[arg(long, default_value_t = 10)]
+        depth: u32,
+        /// Steps kept per trail; longer trails are cut and marked.
+        #[arg(long, default_value_t = 80)]
+        steps: usize,
     },
     /// Size and provenance of a database.
     Stats {
@@ -294,6 +317,27 @@ fn run(cli: Cli) -> Result<()> {
                 "{} edges in {} (seed {seed}); fill in verdict: correct / wrong / unclear",
                 rows.len(),
                 path.display()
+            );
+        }
+        Command::ExportWeb { db, out: dir, langs, shards, depth, steps } => {
+            let s = Store::open(&db)?;
+            let started = std::time::Instant::now();
+            let r = s.export_web(
+                &dir,
+                &wordtrail_store::export::ExportSettings {
+                    languages: &langs,
+                    shards,
+                    max_depth: depth,
+                    max_steps: steps,
+                },
+            )?;
+            out!(
+                "{} trails in {} shards, {:.1} MB, {} cut at {steps} steps, {:.0}s",
+                r.terms,
+                r.shards,
+                r.bytes as f64 / 1e6,
+                r.truncated,
+                started.elapsed().as_secs_f64()
             );
         }
         Command::Stats { db } => {

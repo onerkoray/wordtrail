@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 240
     permissions:
       contents: write   # create the release
+      actions: write    # start the explorer build
     env:
       GH_TOKEN: ${{ github.token }}
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
@@ -73,6 +74,7 @@ jobs:
           fi
           gh release create "$tag" "wordtrail-$day.db.gz" "wordtrail-$day.db.gz.sha256" --target "$GITHUB_SHA" \
             --title "Data $day (English Wiktionary dump of $day)" --notes-file notes.md
+          gh workflow run site.yml --ref main
       - if: env.PUBLISH != 'true'
         uses: actions/upload-artifact@v7
         with:

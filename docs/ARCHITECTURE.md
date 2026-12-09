@@ -5,7 +5,7 @@ kaikki.org dump (JSON Lines, gzip) ──► wordtrail build ──► wordtrail
                                           │                     │
                      wordtrail-core ──────┤                     ├── trail / descend / relate / flows / stats
                      Entry ─► edges_of ─► Edge{child, parent,   │
-                     kind, inferred}      (term identity, kinds)└── later: static explorer (WebAssembly + SQLite)
+                     kind, inferred}      (term identity, kinds)└── export-web ─► web/data/ (meta.json, t/NNNN.json) ─► static explorer
                                           │
                      wordtrail-store ─────┘ Builder: terms map in memory, edges staged,
                                             merged with GROUP BY, indexed, VACUUMed

@@ -160,7 +160,7 @@ impl Kind {
             "abbrev" | "abbreviation" => Kind::Abbreviation,
             "dbt" | "doublet" => Kind::Doublet,
             "cog" | "cognate" => Kind::Cognate,
-            "root" => Kind::Root,
+            "root" | "ar-root" | "ar-rootbox" => Kind::Root,
             _ => return None,
         })
     }
@@ -181,7 +181,10 @@ impl Kind {
             "pcal" => Kind::PartialCalque,
             "sl" => Kind::SemanticLoan,
             "psm" => Kind::PhonoSemanticMatching,
-            "der" | "from" => Kind::Derived,
+            "der" | "from" | "uder" | "denominal" | "deverbal" | "deadj" => Kind::Derived,
+            "root" => Kind::Root,
+            "univ" | "univerbation" => Kind::Component,
+            "ellipsis" => Kind::Clipping,
             "af" | "affix" | "com" | "compound" => Kind::Component,
             "afeq" | "surf" => Kind::SurfaceAnalysis,
             "blend" => Kind::Blend,
@@ -217,6 +220,10 @@ mod tests {
         assert_eq!(Kind::of_keyword(":afeq"), Some(Kind::SurfaceAnalysis));
         assert_eq!(Kind::of_keyword(":af<surf>"), Some(Kind::Component));
         assert_eq!(Kind::of_keyword(":xyz"), None);
+        assert_eq!(Kind::of_keyword(":root"), Some(Kind::Root));
+        assert_eq!(Kind::of_keyword(":denominal"), Some(Kind::Derived));
+        assert_eq!(Kind::of_keyword(":influence"), None, "influence is not descent");
+        assert_eq!(Kind::of_template("ar-rootbox"), Some(Kind::Root));
     }
 
     #[test]

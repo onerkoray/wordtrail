@@ -79,6 +79,28 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Per language: lemma entries, and how many have a recorded etymology.
+    Coverage {
+        #[arg(long, default_value = "wordtrail.db")]
+        db: PathBuf,
+        #[arg(long, default_value_t = 30)]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Draw a reproducible stratified sample of edges as a CSV review sheet,
+    /// each with the Wiktionary page to check it against.
+    Sample {
+        #[arg(long, default_value = "wordtrail.db")]
+        db: PathBuf,
+        /// Edges per stratum (explicit/inferred × 5 relation groups).
+        #[arg(long, default_value_t = 30)]
+        per_stratum: usize,
+        #[arg(long, default_value_t = 1)]
+        seed: u32,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Size and provenance of a database.
     Stats {
         #[arg(long, default_value = "wordtrail.db")]
@@ -240,15 +262,50 @@ fn run(cli: Cli) -> Result<()> {
                 out!("{:>9}  {:<28} ← {}", x.edges, x.into_name, x.from_name);
             }
         }
+        Command::Coverage { db, limit, json } => {
+            let s = Store::open(&db)?;
+            let c = s.coverage(limit)?;
+            if json {
+                out!("{}", serde_json::to_string_pretty(&c)?);
+                return Ok(());
+            }
+            out!("{:<28} {:>10} {:>14} {:>7}", "language", "lemmas", "with etymology", "share");
+            for x in c {
+                let share = 100.0 * x.with_etymology as f64 / x.entries.max(1) as f64;
+                out!("{:<28} {:>10} {:>14} {:>6.1}%", x.name, x.entries, x.with_etymology, share);
+            }
+        }
+        Command::Sample { db, per_stratum, seed, out: path } => {
+            let s = Store::open(&db)?;
+            let rows = s.sample(per_stratum, seed)?;
+            let mut csv = String::from("stratum,child,relation,parent,stated_by,page,verdict,note\n");
+            let field = |v: &str| {
+                if v.contains([',', '"', '\n']) { format!("\"{}\"", v.replace('"', "\"\"")) } else { v.to_owned() }
+            };
+            for r in &rows {
+                let term = |n: &wordtrail_store::Node| format!("{}:{}", n.lang, display_form(&n.lang, &n.form));
+                let cells =
+                    [r.stratum.clone(), term(&r.child), r.kind.clone(), term(&r.parent), term(&r.via), r.page.clone()];
+                csv.push_str(&cells.iter().map(|c| field(c)).collect::<Vec<_>>().join(","));
+                csv.push_str(",,\n");
+            }
+            std::fs::write(&path, csv).with_context(|| format!("writing {}", path.display()))?;
+            out!(
+                "{} edges in {} (seed {seed}); fill in verdict: correct / wrong / unclear",
+                rows.len(),
+                path.display()
+            );
+        }
         Command::Stats { db } => {
             let s = Store::open(&db)?;
             for (k, v) in s.meta()? {
                 out!("{k}: {v}");
             }
             out!(
-                "terms: {} ({} with their own entry) in {} languages",
+                "terms: {} ({} with their own entry, {} of them lemmas) in {} languages",
                 s.count("terms")?,
                 s.count("entries")?,
+                s.count("lemmas")?,
                 s.count("languages")?
             );
             out!("edges: {}", s.count("edges")?);

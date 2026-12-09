@@ -5,8 +5,10 @@
 //! answer from it.
 //!
 //! ```text
-//! terms(id, lang, key, form, has_entry)        one row per term identity
-//! edges(child, parent, kind, inferred, sources) one row per relation
+//! terms(id, lang, key, form, has_entry,        one row per term identity;
+//!       is_lemma)                              is_lemma: some entry is not an inflected form
+//! edges(child, parent, kind, inferred,         one row per relation; `via` is
+//!       sources, via)                          an entry whose etymology states it
 //! languages(code, name, kind)                  Wiktionary's language codes
 //! meta(key, value)                             provenance of the build
 //! ```
@@ -32,9 +34,10 @@ CREATE TABLE terms(
   key TEXT NOT NULL,
   form TEXT NOT NULL,
   has_entry INTEGER NOT NULL DEFAULT 0,
+  is_lemma INTEGER NOT NULL DEFAULT 0,
   UNIQUE(lang, key)
 );
-CREATE TABLE edges_raw(child INTEGER NOT NULL, parent INTEGER NOT NULL, kind TEXT NOT NULL, inferred INTEGER NOT NULL);
+CREATE TABLE edges_raw(child INTEGER NOT NULL, parent INTEGER NOT NULL, kind TEXT NOT NULL, inferred INTEGER NOT NULL, via INTEGER NOT NULL);
 ";
 
 /// Counts reported at the end of a build.
@@ -54,6 +57,7 @@ pub struct Builder {
     db: Connection,
     ids: HashMap<(String, String), i64>,
     entry_terms: HashSet<i64>,
+    lemma_terms: HashSet<i64>,
     entry_langs: BTreeMap<String, String>,
     report: BuildReport,
 }
@@ -82,6 +86,7 @@ impl Builder {
             db,
             ids: HashMap::new(),
             entry_terms: HashSet::new(),
+            lemma_terms: HashSet::new(),
             entry_langs: BTreeMap::new(),
             report: BuildReport::default(),
         })
@@ -110,6 +115,9 @@ impl Builder {
             // The entry's own page title is the best display form.
             self.db.execute("UPDATE terms SET form = ?1, has_entry = 1 WHERE id = ?2", params![me.form, id])?;
         }
+        if entry.is_lemma() && self.lemma_terms.insert(id) {
+            self.db.execute("UPDATE terms SET is_lemma = 1 WHERE id = ?1", [id])?;
+        }
         if !entry.lang.is_empty() {
             self.entry_langs.entry(entry.lang_code.clone()).or_insert_with(|| entry.lang.clone());
         }
@@ -121,8 +129,8 @@ impl Builder {
             let c = self.term_id(&e.child)?;
             let p = self.term_id(&e.parent)?;
             self.db.execute(
-                "INSERT INTO edges_raw(child, parent, kind, inferred) VALUES (?1, ?2, ?3, ?4)",
-                params![c, p, e.kind.as_str(), e.inferred],
+                "INSERT INTO edges_raw(child, parent, kind, inferred, via) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![c, p, e.kind.as_str(), e.inferred, id],
             )?;
         }
         Ok(())
@@ -160,9 +168,13 @@ impl Builder {
         self.db.execute_batch(
             "CREATE TABLE edges(
                child INTEGER NOT NULL, parent INTEGER NOT NULL, kind TEXT NOT NULL,
-               inferred INTEGER NOT NULL, sources INTEGER NOT NULL,
+               inferred INTEGER NOT NULL, sources INTEGER NOT NULL, via INTEGER NOT NULL,
                PRIMARY KEY(child, parent, kind)) WITHOUT ROWID;
-             INSERT INTO edges SELECT child, parent, kind, MIN(inferred), COUNT(*) FROM edges_raw GROUP BY child, parent, kind;
+             -- An explicit statement wins; `via` is an entry that made the winning kind of statement.
+             INSERT INTO edges
+               SELECT child, parent, kind, MIN(inferred), COUNT(*),
+                      COALESCE(MIN(CASE WHEN inferred = 0 THEN via END), MIN(via))
+               FROM edges_raw GROUP BY child, parent, kind;
              DROP TABLE edges_raw;
              CREATE INDEX edges_parent ON edges(parent, kind);
              CREATE INDEX terms_lang ON terms(lang);",
@@ -222,6 +234,42 @@ pub struct Flow {
     pub from: String,
     pub from_name: String,
     pub edges: i64,
+}
+
+/// Etymology coverage of one language.
+#[derive(Debug, Clone, Serialize)]
+pub struct Coverage {
+    pub lang: String,
+    pub name: String,
+    /// Terms with a lemma entry (not only inflected-form entries).
+    pub entries: i64,
+    /// Of those, lemmas with at least one ancestry edge.
+    pub with_etymology: i64,
+}
+
+/// An edge drawn for manual checking, with the page that states it.
+#[derive(Debug, Clone, Serialize)]
+pub struct SampledEdge {
+    pub stratum: String,
+    pub child: Node,
+    pub kind: String,
+    pub parent: Node,
+    /// The entry whose etymology the edge was read from.
+    pub via: Node,
+    /// Its Wiktionary page, at the language's section.
+    pub page: String,
+}
+
+/// The English Wiktionary URL of an entry, at its language section.
+/// Reconstructed terms live under `Reconstruction:<Language>/<form>`.
+pub fn wiktionary_url(n: &Node) -> String {
+    let lang = n.lang_name.replace(' ', "_");
+    let form = n.form.trim_start_matches('*').replace(' ', "_");
+    if n.lang.ends_with("-pro") {
+        format!("https://en.wiktionary.org/wiki/Reconstruction:{lang}/{form}")
+    } else {
+        format!("https://en.wiktionary.org/wiki/{form}#{lang}")
+    }
 }
 
 /// A read-only handle on a built database.
@@ -398,10 +446,102 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// Per language: lemma entries (inflected forms left out), and lemmas
+    /// with at least one ancestry edge. Ordered by lemmas, largest first.
+    pub fn coverage(&self, limit: usize) -> Result<Vec<Coverage>> {
+        let ancestry: Vec<String> =
+            Kind::ALL.into_iter().filter(|k| k.is_ancestry()).map(|k| format!("'{}'", k.as_str())).collect();
+        let sql = format!(
+            "SELECT t.lang, COUNT(*),
+                    SUM(EXISTS(SELECT 1 FROM edges e WHERE e.child = t.id AND e.kind IN ({})))
+             FROM terms t WHERE t.is_lemma = 1
+             GROUP BY t.lang ORDER BY COUNT(*) DESC, t.lang LIMIT ?1",
+            ancestry.join(",")
+        );
+        let mut s = self.db.prepare(&sql)?;
+        let rows =
+            s.query_map([limit as i64], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (lang, entries, with) = row?;
+            out.push(Coverage { name: self.language_name(&lang)?, lang, entries, with_etymology: with });
+        }
+        Ok(out)
+    }
+
+    /// A reproducible stratified sample of edges for checking against
+    /// Wiktionary: `per_stratum` edges from each (explicit/inferred × kind
+    /// group) stratum, chosen by a hash of the edge and `seed`.
+    pub fn sample(&self, per_stratum: usize, seed: u32) -> Result<Vec<SampledEdge>> {
+        let groups: [(&str, &[Kind]); 5] = [
+            ("inherited", &[Kind::Inherited]),
+            (
+                "borrowing",
+                &[
+                    Kind::Borrowed,
+                    Kind::LearnedBorrowing,
+                    Kind::SemiLearnedBorrowing,
+                    Kind::OrthographicBorrowing,
+                    Kind::UnadaptedBorrowing,
+                    Kind::Calque,
+                    Kind::PartialCalque,
+                    Kind::SemanticLoan,
+                    Kind::PhonoSemanticMatching,
+                ],
+            ),
+            ("derived", &[Kind::Derived]),
+            ("component", &[Kind::Component]),
+            (
+                "other",
+                &[
+                    Kind::Root,
+                    Kind::Blend,
+                    Kind::Clipping,
+                    Kind::BackFormation,
+                    Kind::Abbreviation,
+                    Kind::Cognate,
+                    Kind::Doublet,
+                    Kind::SurfaceAnalysis,
+                ],
+            ),
+        ];
+        let mut out = Vec::new();
+        for inferred in [false, true] {
+            for (group, kinds) in groups {
+                let list: Vec<String> = kinds.iter().map(|k| format!("'{}'", k.as_str())).collect();
+                let sql = format!(
+                    "SELECT child, parent, kind, via FROM edges
+                     WHERE inferred = ?1 AND kind IN ({})
+                     ORDER BY ((child * 2654435761 + parent * 40503 + ?2) % 4294967291), child, parent
+                     LIMIT ?3",
+                    list.join(",")
+                );
+                let mut s = self.db.prepare(&sql)?;
+                let rows = s.query_map(params![inferred, i64::from(seed), per_stratum as i64], |r| {
+                    Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?))
+                })?;
+                for row in rows {
+                    let (c, p, kind, via) = row?;
+                    let via = self.node(via)?;
+                    out.push(SampledEdge {
+                        stratum: format!("{}/{group}", if inferred { "inferred" } else { "explicit" }),
+                        child: self.node(c)?,
+                        parent: self.node(p)?,
+                        kind,
+                        page: wiktionary_url(&via),
+                        via,
+                    });
+                }
+            }
+        }
+        Ok(out)
+    }
+
     pub fn count(&self, sql_table: &str) -> Result<i64> {
         let sql = match sql_table {
             "terms" => "SELECT COUNT(*) FROM terms",
             "entries" => "SELECT COUNT(*) FROM terms WHERE has_entry = 1",
+            "lemmas" => "SELECT COUNT(*) FROM terms WHERE is_lemma = 1",
             "edges" => "SELECT COUNT(*) FROM edges",
             "languages" => "SELECT COUNT(DISTINCT lang) FROM terms",
             _ => bail!("unknown count {sql_table}"),
@@ -515,6 +655,34 @@ not json
         };
         prune_shortcuts(&mut t);
         assert_eq!(t.steps.iter().map(|s| (s.child, s.parent)).collect::<Vec<_>>(), [(1, 2), (2, 3), (1, 4)]);
+    }
+
+    #[test]
+    fn provenance_coverage_and_samples() {
+        let (_d, path, _) = build();
+        let s = Store::open(&path).unwrap();
+        // enm:crowe ← ang:crāwe is stated explicitly by crowe's own entry.
+        let (crowe, crawe) = (s.find("enm", "crowe").unwrap().unwrap(), s.find("ang", "crawe").unwrap().unwrap());
+        let via: i64 =
+            s.db.query_row("SELECT via FROM edges WHERE child = ?1 AND parent = ?2", [crowe, crawe], |r| r.get(0))
+                .unwrap();
+        assert_eq!(via, crowe);
+        let cov = s.coverage(10).unwrap();
+        let en = cov.iter().find(|c| c.lang == "en").unwrap();
+        assert_eq!((en.entries, en.with_etymology, en.name.as_str()), (3, 3, "English"));
+        let sample = s.sample(5, 7).unwrap();
+        assert!(sample.iter().any(|e| e.stratum == "inferred/inherited"));
+        assert_eq!(s.sample(5, 7).unwrap().len(), sample.len(), "deterministic");
+        let e = sample.iter().find(|e| e.child.form == "crow").unwrap();
+        assert_eq!(e.page, "https://en.wiktionary.org/wiki/crow#English");
+        let pgmc = Node {
+            id: 0,
+            lang: "gem-pro".into(),
+            lang_name: "Proto-Germanic".into(),
+            form: "*krēǭ".into(),
+            has_entry: false,
+        };
+        assert_eq!(wiktionary_url(&pgmc), "https://en.wiktionary.org/wiki/Reconstruction:Proto-Germanic/krēǭ");
     }
 
     #[test]

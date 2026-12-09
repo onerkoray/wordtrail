@@ -70,3 +70,21 @@ fn refuses_to_overwrite() {
     let (ok, _, err) = wordtrail(&["build", "--input", sample, "--db", db.to_str().unwrap()]);
     assert!(!ok && err.contains("already exists"), "{err}");
 }
+
+#[test]
+fn coverage_and_sample() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = build(dir.path());
+    let db = db.to_str().unwrap();
+    let (ok, out, err) = wordtrail(&["coverage", "--db", db]);
+    assert!(ok, "{err}");
+    assert!(out.lines().any(|l| l.starts_with("English") && l.ends_with("100.0%")), "{out}");
+
+    let sheet = dir.path().join("sample.csv");
+    let (ok, out, err) = wordtrail(&["sample", "--db", db, "--per-stratum", "2", "--out", sheet.to_str().unwrap()]);
+    assert!(ok, "{err}");
+    assert!(out.contains("edges in"), "{out}");
+    let csv = std::fs::read_to_string(&sheet).unwrap();
+    assert!(csv.starts_with("stratum,child,relation,parent,stated_by,page,verdict,note\n"));
+    assert!(csv.contains("https://en.wiktionary.org/wiki/"), "{csv}");
+}

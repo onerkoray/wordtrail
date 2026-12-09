@@ -53,16 +53,16 @@ etymons, is on the roadmap.
 | borrowed | `bor`, `bor+`, `:bor` | ✓ | ✓ |
 | learned / semi-learned / orthographic / unadapted borrowing | `lbor`, `slbor`, `obor`, `ubor` | ✓ | ✓ |
 | calque, partial calque, semantic loan, phono-semantic matching | `cal`, `pcal`, `sl`, `psm` | ✓ | ✓ |
-| derived | `der`, `der+`, `:der` | ✓ | |
-| component | `af`, `affix`, `prefix`, `suffix`, `confix`, `compound`, `:af` | ✓ | |
-| blend, clipping, back-formation, abbreviation | `blend`, `clipping`, `back-form`, `abbrev` | ✓ | |
-| root | `root` | ✓ | |
+| derived | `der`, `der+`, `:der`, `:from`, `:uder`, `:denominal`, `:deverbal`; an etymon source with no keyword | ✓ | |
+| component | `af`, `affix`, `prefix`, `suffix`, `confix`, `compound`, `:af`, `:univ` | ✓ | |
+| blend, clipping, back-formation, abbreviation | `blend`, `clipping`, `:ellipsis`, `back-form`, `abbrev` | ✓ | |
+| root | `root`, `:root`, `ar-root`, `ar-rootbox` (Arabic roots, keyed as the root page: radicals separated by spaces) | ✓ | |
 | surface analysis | `surf`, `:afeq` | | |
 | doublet | `doublet` | | |
 | cognate | `cog` | | |
 
-Mentions (`m`, `l`) and non-cognates (`noncog`, `ncog`) are not relations
-and are ignored.
+Mentions (`m`, `l`), non-cognates (`noncog`, `ncog`) and influence
+(`:influence`) are not relations of descent and are ignored.
 
 ## 4. Explicit and inferred edges
 
@@ -85,7 +85,8 @@ later one to the source before it. These links are **inferred**
    text between them contains the word *from* ("…, from Old English…") or
    the second template's own text starts with it ("borrowed from Latin…"),
    and there is no sentence break (full stop, semicolon, line break) between
-   them. ", cognate with English *father*" or "…*\*gerh₂-*. The noun is from
+   them, and no *or*, *either* or *and* ("either from X, or from Y" names
+   alternatives, not a line of descent). ", cognate with English *father*" or "…*\*gerh₂-*. The noun is from
    Middle English *crowe*" ends the chain. When a template's text cannot be
    located in the prose, the order alone is used.
 2. **Structured entries are not inferred.** An entry with structured
@@ -135,11 +136,13 @@ explicit.
 
 Before the first data release:
 
-1. Hand-check a stratified random sample of 300 edges (explicit / inferred ×
-   relation kind) against the Wiktionary pages, and publish the sample with
-   per-stratum precision.
+1. Hand-check a stratified sample of 300 edges (explicit / inferred × five
+   relation groups, 30 each) against the Wiktionary pages, and publish the
+   sample with per-stratum precision. `wordtrail sample --seed 1` draws it
+   reproducibly, and each row names the page that states the edge.
 2. Compare borrowing counts with the published per-language figures of
    EtymDB 2.0 (Fourrier and Sagot, LREC 2020) and of the 2023 etymology-db
    dataset, and explain the differences.
-3. Report the share of entries with an etymology, per language, so that
-   coverage can be read next to every count.
+3. Report the share of entries with an etymology, per language
+   (`wordtrail coverage`), so that coverage can be read next to every
+   count.

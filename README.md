@@ -35,23 +35,24 @@ whether Wiktionary stated it or wordtrail inferred it.
 
 > **Status: v0.1, pre-release.** The first full build used the kaikki.org
 > dump of 30 October 2026 (11,071,391 entries). It took about six minutes on
-> two CPU cores and produced **4,918,355 typed edges** between 10,932,882
-> terms in 7,230 languages. 96% of the edges are stated directly by
+> two CPU cores and produced **4,937,883 typed edges** between 10,934,553
+> terms in 7,224 languages. 96% of the edges are stated directly by
 > Wiktionary templates; the other 4% are marked as inferred. Edge precision
-> has not been measured yet ([validation plan](docs/METHODOLOGY.md#7-validation-plan)).
+> has not been measured yet: the 300-edge review sheet is in
+> [validation/](validation/) ([plan](docs/METHODOLOGY.md#7-validation-plan)).
 
 ## What is in the graph
 
 | Relation | Edges | Inferred |
 |---|---:|---:|
-| component (affixes, compound members) | 2,766,178 | 9,523 |
+| component (affixes, compound members) | 2,768,251 | 9,484 |
 | cognate | 642,820 | 0 |
-| inherited | 467,479 | 61,901 |
-| borrowed | 430,719 | 2,066 |
-| derived | 314,879 | 116,482 |
+| inherited | 466,408 | 61,041 |
+| borrowed | 429,903 | 1,318 |
+| derived | 327,351 | 113,267 |
 | surface analysis | 76,662 | 73 |
-| root | 54,548 | 0 |
-| doublet, learned borrowing, blend, calque, clipping, … | 165,070 | 625 |
+| root | 61,226 | 0 |
+| doublet, learned borrowing, blend, calque, clipping, … | 165,262 | 510 |
 
 *Inferred* edges come from the prose chains Wiktionary writes as "From
 Middle English *crowe*, from Old English *crāwe*…", where each template names
@@ -59,6 +60,28 @@ only the entry's language. wordtrail links consecutive sources only while
 the text keeps saying "from" within one sentence, and never for entries
 that state their sources with structured `{{etymon}}` templates
 ([methodology](docs/METHODOLOGY.md#4-explicit-and-inferred-edges)).
+
+## Coverage
+
+An edge that is missing means Wiktionary does not state it, not that the
+words are unrelated. `wordtrail coverage` shows, per language, how many
+lemmas (inflected-form entries left out) have at least one recorded
+etymology:
+
+| Language | Lemmas | With etymology |
+|---|---:|---:|
+| English | 889,101 | 47.3% |
+| Finnish | 177,921 | 88.9% |
+| German | 98,428 | 67.8% |
+| Turkish | 27,610 | 66.6% |
+| Ottoman Turkish | 8,446 | 81.3% |
+| Japanese | 174,492 | 11.9% |
+| Arabic | 171,839 | 6.0% |
+| Chinese | 308,710 | 3.0% |
+
+Read every count next to its language's coverage. Chinese characters, for
+example, carry their history in glyph-origin sections, which wordtrail
+does not read.
 
 ## Commands
 
@@ -69,10 +92,12 @@ that state their sources with structured `{{etymon}}` templates
 | `wordtrail descend ine-pro:*ph₂tḗr` | what descends from a term |
 | `wordtrail relate en:father de:Vater` | nearest shared ancestor and the distance from each |
 | `wordtrail flows --into en` / `--from fr` | borrowing between languages |
+| `wordtrail coverage` | per language: lemmas, and how many have a recorded etymology |
+| `wordtrail sample --out sheet.csv` | a reproducible stratified sample of edges, each with the Wiktionary page that states it, for checking |
 | `wordtrail stats` | size and provenance of a database |
 
 Every command except `build` takes `--db` (default `wordtrail.db`).
-`trail`, `descend` and `flows` also take `--json`.
+`trail`, `descend`, `flows` and `coverage` also take `--json`.
 
 ## Quick start
 

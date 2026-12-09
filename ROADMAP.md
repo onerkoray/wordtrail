@@ -10,7 +10,8 @@
 ## v0.2 — first data release
 
 - [ ] Monthly rebuild following kaikki.org dumps, published with a DOI
-- [ ] Edge-precision sample (300 edges) and per-language coverage report ([METHODOLOGY.md §7](docs/METHODOLOGY.md#7-validation-plan))
+- [x] Per-language coverage report (`wordtrail coverage`) and a reproducible 300-edge review sheet ([validation/](validation/))
+- [ ] Review the sheet and publish per-stratum precision ([METHODOLOGY.md §7](docs/METHODOLOGY.md#7-validation-plan))
 - [ ] Entry-name rules generated from Wiktionary's language data instead of the built-in list
 - [ ] Sense-level nodes from structured etymon ids
 

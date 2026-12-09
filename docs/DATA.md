@@ -7,8 +7,9 @@
 meta(key TEXT PRIMARY KEY, value TEXT)            -- source dump, schema and tool version
 languages(code TEXT PRIMARY KEY, name, kind)      -- kind: language | etymology | family | entry
 terms(id INTEGER PRIMARY KEY, lang, key, form,    -- one row per (lang, key)
-      has_entry INTEGER)                          -- 1 when the term has its own Wiktionary entry
-edges(child, parent, kind, inferred, sources)     -- PRIMARY KEY (child, parent, kind)
+      has_entry INTEGER,                          -- 1 when the term has its own Wiktionary entry
+      is_lemma INTEGER)                           -- 1 when one of its entries is not only an inflected form
+edges(child, parent, kind, inferred, sources, via) -- PRIMARY KEY (child, parent, kind)
 ```
 
 - `terms.form` is the entry's page title when the term has an entry,
@@ -18,7 +19,9 @@ edges(child, parent, kind, inferred, sources)     -- PRIMARY KEY (child, parent,
 - `edges.kind` is one of the relation names in
   [METHODOLOGY.md §3](METHODOLOGY.md#3-relations). `inferred = 1` marks links
   made from the order of prose templates (§4). `sources` counts how many
-  statements gave the edge.
+  statements gave the edge. `via` is the term of an entry whose etymology
+  states it (an explicit statement when there is one), so every edge can
+  be checked against a page.
 - `languages.kind = 'entry'` marks codes found only in the dump, not in the
   bundled table.
 

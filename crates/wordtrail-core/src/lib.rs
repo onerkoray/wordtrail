@@ -9,6 +9,6 @@ pub mod extract;
 pub mod kind;
 pub mod term;
 
-pub use extract::{Edge, Entry, Template, edges_of};
+pub use extract::{Edge, Entry, Sense, Template, edges_of};
 pub use kind::Kind;
 pub use term::{Term, key, parse_ref};

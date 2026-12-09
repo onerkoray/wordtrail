@@ -38,6 +38,27 @@ pub struct Entry {
     pub etymology_text: String,
     #[serde(default)]
     pub etymology_templates: Vec<Template>,
+    #[serde(default)]
+    pub senses: Vec<Sense>,
+}
+
+/// The part of a sense that tells a lemma from an inflected form.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct Sense {
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub form_of: Option<serde::de::IgnoredAny>,
+}
+
+impl Entry {
+    /// An entry is a *form* (an inflection such as "pies") when every sense
+    /// is a form-of sense; otherwise it is a lemma. Etymologies are written
+    /// on lemmas, so coverage is measured on them.
+    pub fn is_lemma(&self) -> bool {
+        self.senses.is_empty()
+            || !self.senses.iter().all(|s| s.form_of.is_some() || s.tags.iter().any(|t| t == "form-of"))
+    }
 }
 
 /// One template call as wiktextract records it.
@@ -101,7 +122,8 @@ pub fn edges_of(entry: &Entry) -> Vec<Edge> {
     let mut structured = false;
     for t in entry.etymology_templates.iter().filter(|t| t.name == "etymon" || t.name == "ety") {
         let own = t.arg(1).unwrap_or(lang).to_owned();
-        let mut kind: Option<Kind> = None;
+        // Sources before any keyword are plain "from" (derived).
+        let mut kind: Option<Kind> = Some(Kind::Derived);
         for (_, v) in t.positional(2) {
             let v = v.trim();
             if v.starts_with(':') {
@@ -153,6 +175,19 @@ pub fn edges_of(entry: &Entry) -> Vec<Edge> {
                     out.push(Edge { child, parent: parent.clone(), kind: k, inferred });
                 }
                 chain.push(parent);
+            }
+            Kind::Root if t.name.starts_with("ar-root") => {
+                // {{ar-root|خ ل ف}} or {{ar-root|خ|ل|ف}}: the Arabic root page, radicals spaced.
+                let radicals: Vec<&str> = t.positional(1).map(|(_, r)| r.trim()).filter(|r| !r.is_empty()).collect();
+                let root = radicals.join(" ");
+                if !root.is_empty() {
+                    out.push(Edge {
+                        child: me.clone(),
+                        parent: Term::new("ar", &root),
+                        kind: Kind::Root,
+                        inferred: false,
+                    });
+                }
             }
             Kind::Root => {
                 // {{root|en|ine-pro|*root1|*root2}}
@@ -227,9 +262,15 @@ fn continues_chain(gap: &str, next_expansion: &str) -> bool {
     if breaks {
         return false;
     }
-    let says_from = |s: &str| s.split(|c: char| !c.is_alphanumeric()).any(|w| w.eq_ignore_ascii_case("from"));
+    let words = |s: &str| s.split(|c: char| !c.is_alphanumeric()).map(str::to_lowercase).collect::<Vec<_>>();
+    let gap_words = words(gap);
+    // "either from X, or from Y", "from X and Y": alternatives or parallel
+    // sources, not a line of descent.
+    if gap_words.iter().any(|w| w == "or" || w == "either" || w == "and") {
+        return false;
+    }
     let head: String = next_expansion.chars().take(40).collect();
-    says_from(gap) || says_from(&head)
+    gap_words.iter().any(|w| w == "from") || words(&head).iter().any(|w| w == "from")
 }
 
 #[cfg(test)]
@@ -377,6 +418,25 @@ mod tests {
     }
 
     #[test]
+    fn alternatives_are_not_a_chain() {
+        // Reconstruction:Proto-Finnic/naatti: "Borrowed either from Late
+        // Proto-Slavic *natь, or from Early Old East Slavic *нать."
+        let mut e = entry(
+            "*naatti",
+            "urj-fin-pro",
+            &[
+                ("bor", &[("1", "urj-fin-pro"), ("2", "sla-pro"), ("3", "*natь")]),
+                ("bor", &[("1", "urj-fin-pro"), ("2", "orv"), ("3", "*нать")]),
+            ],
+        );
+        e.etymology_text = "Borrowed either from Late Proto-Slavic *natь, or from Early Old East Slavic *нать.".into();
+        for (t, x) in e.etymology_templates.iter_mut().zip(["Proto-Slavic *natь", "Old East Slavic *нать"]) {
+            t.expansion = x.into();
+        }
+        assert_eq!(rows(&edges_of(&e)), sorted(["urj-fin-pro:*naatti <borrowed- sla-pro:*natь"]));
+    }
+
+    #[test]
     fn structured_etymons_switch_off_inferred_links() {
         let e = entry(
             "crow",
@@ -389,6 +449,26 @@ mod tests {
             ],
         );
         assert_eq!(rows(&edges_of(&e)), sorted(["en:crow <cognate- nl:kraai", "en:crow <inherited- enm:crowe"]));
+    }
+
+    #[test]
+    fn arabic_roots_and_unkeyed_etymons() {
+        let e = entry(
+            "خليفة",
+            "ar",
+            &[
+                ("etymon", &[("1", "ar"), ("2", "خَلَفَ")]),
+                ("ar-root", &[("1", "خ ل ف")]),
+                ("ar-rootbox", &[("1", "خ"), ("2", "ل"), ("3", "ف")]),
+            ],
+        );
+        assert_eq!(rows(&edges_of(&e)), sorted(["ar:خليفة <derived- ar:خَلَفَ", "ar:خليفة <root- ar:خ ل ف"]));
+        let e = entry(
+            "x",
+            "ar",
+            &[("ety", &[("1", "ar"), ("2", ":root"), ("3", "خ ل ف"), ("4", ":influence"), ("5", "fa:y")])],
+        );
+        assert_eq!(rows(&edges_of(&e)), sorted(["ar:x <root- ar:خ ل ف"]));
     }
 
     #[test]
@@ -446,5 +526,11 @@ mod tests {
             "senses":[{"glosses":["unconstrained"]}]}"#;
         let e: Entry = serde_json::from_str(line).unwrap();
         assert_eq!(rows(&edges_of(&e)), sorted(["en:free <inherited- enm:fre"]));
+        assert!(e.is_lemma());
+        let form: Entry = serde_json::from_str(
+            r#"{"word":"pies","lang_code":"en","senses":[{"tags":["form-of","plural"],"form_of":[{"word":"pie"}]}]}"#,
+        )
+        .unwrap();
+        assert!(!form.is_lemma());
     }
 }

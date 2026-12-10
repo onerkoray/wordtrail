@@ -129,7 +129,9 @@ wordtrail trail en:yogurt
 
 The full build streams about 3 GB of compressed download and writes a
 database of about 1 GB. A ready database is published every month as a
-[release](https://github.com/onerkoray/wordtrail/releases) (`data-YYYY-MM-DD`).
+[release](https://github.com/onerkoray/wordtrail/releases) (`data-YYYY-MM-DD`),
+and archived on Zenodo with a DOI for each version
+([10.5281/zenodo.25034692](https://doi.org/10.5281/zenodo.25034692)).
 
 ## How it works
 

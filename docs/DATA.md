@@ -42,8 +42,10 @@ date: `wordtrail-YYYY-MM-DD.db.gz` and its SHA-256 checksum, with the
 statistics, coverage and largest borrowing flows in the release notes.
 
 Each release is also deposited on Zenodo as a new version of one dataset
-record ("wordtrail: an etymology graph built from English Wiktionary"),
-which gives every database a DOI. Software releases (`v*` tags) are
+record, which gives every database a DOI:
+[10.5281/zenodo.25034692](https://doi.org/10.5281/zenodo.25034692) (all
+versions; `data-2026-10-30` is
+[10.5281/zenodo.25034693](https://doi.org/10.5281/zenodo.25034693)). Software releases (`v*` tags) are
 archived as a separate software record by `.github/workflows/software.yml`.
 Zenodo's GitHub integration is not used, because it would archive every
 data release as a software version.

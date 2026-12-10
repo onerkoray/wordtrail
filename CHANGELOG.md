@@ -4,6 +4,7 @@
 
 ### Added
 
+- Software releases (`v*`) are archived on Zenodo by `software.yml` as a software record of their own; the GitHub integration, which archives data releases as software too, is retired. Deposit uploads stream in blocks and retry (the 367 MB database outlasted the socket timeout as one write).
 - Each published database is deposited on Zenodo as a new version of one dataset record (`scripts/zenodo_deposit.py`, tested against a fake of the deposit API); drafts until `ZENODO_PUBLISH` is turned on.
 - Browser explorer (`web/`) and `wordtrail export-web`: trails of every lemma with an etymology in 35 languages, precomputed into 1,024 JSON shards with a shared node table each; lookups forgive missing diacritics; compare two words for their nearest shared ancestor. The site workflow builds it on the newest data release.
 - Monthly build workflow publishes `data-YYYY-MM-DD` releases (gzipped database, SHA-256, stats, coverage and borrowing flows in the notes), named after the dump's date and skipped when that dump is already published.

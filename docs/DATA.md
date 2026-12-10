@@ -43,8 +43,10 @@ statistics, coverage and largest borrowing flows in the release notes.
 
 Each release is also deposited on Zenodo as a new version of one dataset
 record ("wordtrail: an etymology graph built from English Wiktionary"),
-which gives every database a DOI; the release's source code gets its own
-DOI through Zenodo's GitHub integration.
+which gives every database a DOI. Software releases (`v*` tags) are
+archived as a separate software record by `.github/workflows/software.yml`.
+Zenodo's GitHub integration is not used, because it would archive every
+data release as a software version.
 
 ## Licence
 

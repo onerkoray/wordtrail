@@ -1,0 +1,10 @@
+{
+  "id": "wordtrail",
+  "title": "wordtrail · where words come from",
+  "description": "Trace any word back through the languages it passed through, from English Wiktionary's etymologies, rebuilt every month. Compare two words to find their nearest shared ancestor.",
+  "tagline": "where words come from",
+  "note": "Etymologies by <a href=\"https://en.wiktionary.org\">Wiktionary contributors</a>, CC BY-SA 4.0, extracted by <a href=\"https://kaikki.org\">kaikki.org</a> / wiktextract · <a href=\"https://github.com/onerkoray/wordtrail/releases\">Data releases</a>",
+  "repo": "onerkoray/wordtrail",
+  "licence": "Apache-2.0 · data CC BY-SA 4.0",
+  "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+}

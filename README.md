@@ -1,5 +1,8 @@
 # wordtrail
 
+<!-- project-logo -->
+<img src="brand/logo.svg" alt="wordtrail logo" width="72">
+
 **A living etymology graph built from Wiktionary: where every word came
 from, through which languages, and what else came from the same source.**
 

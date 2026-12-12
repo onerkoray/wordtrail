@@ -1,10 +1,11 @@
 cff-version: 1.2.0
-message: "If you use wordtrail or a database it built, please cite it as below, and credit Wiktionary's contributors."
+message: "Cite the software here. Cite the database version separately and credit English Wiktionary contributors under CC BY-SA 4.0."
 title: "wordtrail: a living etymology graph built from Wiktionary"
 type: software
 authors:
   - family-names: "Öner"
     given-names: "Koray"
+    orcid: "https://orcid.org/0009-0005-8730-3577"
 repository-code: "https://github.com/onerkoray/wordtrail"
 license: Apache-2.0
 version: 0.1.0
@@ -41,3 +42,14 @@ references:
     conference:
       name: "Language Resources and Evaluation Conference (LREC)"
     year: 2020
+  - type: data
+    title: "wordtrail: an etymology graph built from English Wiktionary"
+    authors:
+      - family-names: "Öner"
+        given-names: "Koray"
+        orcid: "https://orcid.org/0009-0005-8730-3577"
+    doi: "10.5281/zenodo.25034693"
+    version: "2026-10-30"
+    year: 2026
+    url: "https://doi.org/10.5281/zenodo.25034692"
+    notes: "The DOI identifies this dataset version. The URL points to all versions of this series. CC BY-SA 4.0."

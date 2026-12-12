@@ -3,6 +3,8 @@
 <!-- project-logo -->
 <img src="brand/logo.svg" alt="wordtrail logo" width="72">
 
+[![wordtrail on crates.io](https://img.shields.io/crates/v/wordtrail)](https://crates.io/crates/wordtrail)
+
 **A living etymology graph built from Wiktionary: where every word came
 from, through which languages, and what else came from the same source.**
 
@@ -122,8 +124,13 @@ Every command except `build` takes `--db` (default `wordtrail.db`).
 ## Quick start
 
 ```sh
-cargo install --git https://github.com/onerkoray/wordtrail wordtrail
+cargo install --locked wordtrail --version 0.1.0
+wordtrail --version
+```
 
+Build the example database from a dictionary dump.
+
+```sh
 curl -L https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz | gunzip \
   | wordtrail build --input - --db wordtrail.db --source "kaikki.org dump of <date>"
 

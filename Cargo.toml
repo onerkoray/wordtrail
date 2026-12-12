@@ -9,7 +9,7 @@ rust-version = "1.89"
 license = "Apache-2.0"
 authors = ["Koray Öner"]
 repository = "https://github.com/onerkoray/wordtrail"
-homepage = "https://github.com/onerkoray/wordtrail"
+homepage = "https://wordtrail.korayoner.dev/"
 keywords = ["etymology", "wiktionary", "linguistics", "knowledge-graph", "lexicography"]
 categories = ["command-line-utilities", "science", "text-processing"]
 

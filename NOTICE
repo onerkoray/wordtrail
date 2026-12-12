@@ -5,7 +5,7 @@ The code in this repository is licensed under the Apache License 2.0 (LICENSE).
 
 Data
 ----
-data/languages.tsv is generated from the English Wiktionary modules
+crates/wordtrail-cli/data/languages.tsv is generated from the English Wiktionary modules
 Module:languages, Module:etymology_languages and Module:families
 (code_to_canonical_name), by Wiktionary contributors, licensed under the
 Creative Commons Attribution-ShareAlike 4.0 International licence

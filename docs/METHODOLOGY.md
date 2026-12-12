@@ -20,7 +20,7 @@ rendered prose, except to find sentence boundaries (§4).
 
 Each database records the dump it was built from (`meta.source`). The
 language table is generated from Wiktionary's own code modules
-([`data/languages.tsv`](../data/languages.tsv)).
+([`crates/wordtrail-cli/data/languages.tsv`](../crates/wordtrail-cli/data/languages.tsv)).
 
 ## 2. Terms
 

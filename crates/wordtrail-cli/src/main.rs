@@ -15,7 +15,7 @@ const DEFAULT_WEB_LANGUAGES: &str =
     "en,de,fr,es,it,pt,nl,sv,da,nb,fi,pl,cs,ro,hu,ru,uk,el,tr,ota,az,fa,ar,he,hi,ja,ko,la,grc,ang,enm,fro,non,got,sa";
 
 /// Wiktionary's language codes, bundled (CC BY-SA 4.0; see NOTICE).
-const LANGUAGES: &str = include_str!("../../../data/languages.tsv");
+const LANGUAGES: &str = include_str!("../data/languages.tsv");
 
 #[derive(Parser)]
 #[command(name = "wordtrail", version, about, long_about = None)]

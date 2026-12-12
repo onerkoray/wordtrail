@@ -51,7 +51,7 @@ jobs:
             node web/smoke.mjs en coffee
             echo "Explorer built on $tag." >> "$GITHUB_STEP_SUMMARY"
           else
-            target/release/wordtrail build --input tests/fixtures/sample.jsonl --db "$RUNNER_TEMP/fixture.db" --source "test fixture"
+            target/release/wordtrail build --input crates/wordtrail-cli/tests/fixtures/sample.jsonl --db "$RUNNER_TEMP/fixture.db" --source "test fixture"
             target/release/wordtrail export-web --db "$RUNNER_TEMP/fixture.db" --out web/data --langs en,de,fr --shards 16
             node web/smoke.mjs en crow
             echo "No data release used (pull request, or none published yet): built on the test fixture." >> "$GITHUB_STEP_SUMMARY"

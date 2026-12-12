@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Regenerates data/languages.tsv from Wiktionary's language, etymology-only
+# Regenerates crates/wordtrail-cli/data/languages.tsv from Wiktionary's language, etymology-only
 # language and family code tables (CC BY-SA 4.0).
 set -eu
 tmp=$(mktemp -d)
@@ -8,7 +8,7 @@ base="https://en.wiktionary.org/w/index.php?action=raw&title="
 curl -fsSL -o "$tmp/l.lua" "${base}Module:languages/code_to_canonical_name"
 curl -fsSL -o "$tmp/e.lua" "${base}Module:etymology_languages/code_to_canonical_name"
 curl -fsSL -o "$tmp/f.lua" "${base}Module:families/code_to_canonical_name"
-python3 - "$tmp" data/languages.tsv <<'PY'
+python3 - "$tmp" crates/wordtrail-cli/data/languages.tsv <<'PY'
 import re, sys
 tmp, out = sys.argv[1], sys.argv[2]
 pat = re.compile(r'\[\s*"((?:[^"\\]|\\.)+)"\s*\]\s*=\s*"((?:[^"\\]|\\.)*)"')

@@ -10,7 +10,7 @@ fn wordtrail(args: &[&str]) -> (bool, String, String) {
 
 fn build(dir: &Path) -> PathBuf {
     let db = dir.join("w.db");
-    let sample = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/fixtures/sample.jsonl");
+    let sample = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/sample.jsonl");
     let (ok, out, err) = wordtrail(&["build", "--input", sample, "--db", db.to_str().unwrap(), "--source", "fixture"]);
     assert!(ok, "{err}");
     let report: serde_json::Value = serde_json::from_str(&out).unwrap();
@@ -66,7 +66,7 @@ fn trail_relate_descend_flows_stats() {
 fn refuses_to_overwrite() {
     let dir = tempfile::tempdir().unwrap();
     let db = build(dir.path());
-    let sample = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/fixtures/sample.jsonl");
+    let sample = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/sample.jsonl");
     let (ok, _, err) = wordtrail(&["build", "--input", sample, "--db", db.to_str().unwrap()]);
     assert!(!ok && err.contains("already exists"), "{err}");
 }

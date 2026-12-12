@@ -69,7 +69,7 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/update-languages.sh
-      - run: git diff --stat --exit-code data/languages.tsv
+      - run: git diff --stat --exit-code crates/wordtrail-cli/data/languages.tsv
 
   site-kit:
     name: Site kit is current

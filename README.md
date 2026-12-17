@@ -170,4 +170,6 @@ English Wiktionary and are licensed CC BY-SA 4.0. Credit
 [kaikki.org](https://kaikki.org) (Ylonen, LREC 2022). To cite wordtrail,
 see [CITATION.cff](CITATION.cff).
 
+Source code · Software Heritage [`swh:1:rev:6929aee2f9cca08ba4a9dbcc3c19d960ff5133b1`](https://archive.softwareheritage.org/swh:1:rev:6929aee2f9cca08ba4a9dbcc3c19d960ff5133b1/)
+
 Built by [Koray Öner](https://korayoner.dev/koray-oner/).

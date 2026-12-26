@@ -1484,15 +1484,17 @@ crm	Moose Cree	language
 crn	Cora	language
 cro	Crow	language
 crp-bip	Basque-Icelandic Pidgin	language
-crp-cpr	Chinese Pidgin Russian	language
 crp-gep	West Greenlandic Pidgin	language
+crp-hpr	Harbin Pidgin Russian	language
 crp-kia	Kiautschou German Pidgin	language
+crp-kpr	Kyakhta Pidgin Russian	language
 crp-mar	Maroon Spirit Language	language
 crp-mpp	Macau Pidgin Portuguese	language
 crp-rsn	Russenorsk	language
 crp-slb	Solombala English	language
 crp-spp	Samoan Plantation Pidgin	language
 crp-tpr	Taimyr Pidgin Russian	language
+crp-upr	Ussuri Pidgin Russian	language
 crq	Iyo'wujwa Chorote	language
 crr	Carolina Algonquian	language
 crs	Seychellois Creole	language
@@ -6195,7 +6197,7 @@ shw	Shwai	language
 shx	She	language
 shy	Tachawit	language
 shz	Syenara	language
-si	Sinhalese	language
+si	Sinhala	language
 sia	Akkala Sami	language
 sib	Sebop	language
 sid	Sidamo	language
@@ -8312,6 +8314,7 @@ bsg-min	Minabi	etymology
 bsh-kat	Kativiri	etymology
 bsh-mum	Mumviri	etymology
 ca-val	Valencian	etymology
+cjy-nsh	Northern Shaanxi Jin	etymology
 ckm	Chakavian Serbo-Croatian	etymology
 cls	Classical Sanskrit	etymology
 cmn-MY	Malaysian Mandarin	etymology
@@ -8352,8 +8355,9 @@ cop-ply	Proto-Lycopolitan Coptic	etymology
 cop-ppp	Coptic Dialect P	etymology
 cop-sah	Sahidic Coptic	etymology
 crh-dbj	Dobrujan Tatar	etymology
-crp-cpr-kya	Kyakhta Chinese Pidgin Russian	etymology
 cs-ear	Early Modern Czech	etymology
+csp-nan	Nanning Pinghua	etymology
+csp-tug	Tuguaihua	etymology
 cu-bgm	Middle Bulgarian	etymology
 cv-ana	Anatri Chuvash	etymology
 cv-mid	Middle Chuvash	etymology
@@ -8512,6 +8516,7 @@ gu-lda	Lisan ud-Dawat Gujarati	etymology
 gzi	Gazi	etymology
 hae	Harar Oromo	etymology
 hak-HK	Hong Kong Hakka	etymology
+hak-MY	Malaysian Hakka	etymology
 hak-TW	Taiwanese Hakka	etymology
 hak-dab	Dabu Hakka	etymology
 hak-eam	Early Modern Hakka	etymology
@@ -8815,7 +8820,7 @@ sgh-xuf	Khufi	etymology
 sgh-xug	Khughni	etymology
 sh-tor	Torlakian Serbo-Croatian	etymology
 shi-med	Medieval Tashelhit	etymology
-si-med	Medieval Sinhalese	etymology
+si-med	Medieval Sinhala	etymology
 ska	Skagit	etymology
 sl-pre	Prekmurje Slovene	etymology
 sl-res	Resian	etymology
@@ -8885,13 +8890,23 @@ vsn	Vedic Sanskrit	etymology
 wae	Walser German	etymology
 wep	Westphalian	etymology
 wss	Wasa	etymology
+wuu-cha	Changzhounese	etymology
 wuu-chm	Shadi Wu	etymology
+wuu-hai	Haining Wu	etymology
 wuu-han	Hangzhounese	etymology
+wuu-hay	Haiyan Wu	etymology
+wuu-jia	Jiaxing Wu	etymology
+wuu-jin	Jinhuanese	etymology
 wuu-nin	Ningbonese	etymology
 wuu-nor	Northern Wu	etymology
 wuu-sha	Shanghainese	etymology
+wuu-shx	Shaoxing Wu	etymology
+wuu-sub	Suburban Shanghainese	etymology
 wuu-suz	Suzhounese	etymology
+wuu-tai	Taizhou Wu	etymology
+wuu-ton	Tongxiang Wu	etymology
 wuu-wen	Wenzhounese	etymology
+wuu-wvc	Written vernacular Wu	etymology
 xaq	Aquitanian	etymology
 xbo-dan	Danube Bulgar	etymology
 xbo-vol	Volga Bulgar	etymology
@@ -8955,9 +8970,14 @@ xtg	Transalpine Gaulish	etymology
 xvi	Kamviri	etymology
 yue-HK	Hong Kong Cantonese	etymology
 yue-MO	Macau Cantonese	etymology
+yue-MY	Malaysian Cantonese	etymology
+yue-don	Dongguan Cantonese	etymology
 yue-gua	Guangzhou Cantonese	etymology
+yue-lia	Lianzhou Yue	etymology
 yue-lit	Literary Cantonese	etymology
 yue-wvc	Written vernacular Cantonese	etymology
+yue-yan	Yangjiang Yue	etymology
+yue-yul	Yulin Yue	etymology
 zh-postal	Postal Romanization	etymology
 zhx-dan	Danzhou Chinese	etymology
 zhx-tai-wvc	Written vernacular Taishanese	etymology

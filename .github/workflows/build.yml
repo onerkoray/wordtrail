@@ -1,7 +1,7 @@
 name: Build the graph
 
-# Monthly full build from the kaikki.org English Wiktionary dump, published
-# as a GitHub release `data-YYYY-MM-DD` (named after the dump's date) with
+# Monthly full build from the kaikki.org English Wiktionary extraction, published
+# as a GitHub release `data-YYYY-MM-DD` (Kaikki export Last-Modified date) with
 # the gzipped SQLite database, its checksum and a summary.
 on:
   schedule:
@@ -37,18 +37,22 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo +stable build --locked --release -p wordtrail
-      - name: Build from the latest dump
+      - name: Build from the latest Kaikki export
         run: |
           url=https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz
           dumped=$(curl -fsSI "$url" | awk -F': ' 'tolower($1)=="last-modified"{print $2}' | tr -d '\r')
+          if [ -z "$dumped" ]; then
+            echo "Kaikki export did not provide Last-Modified; refusing to infer a release date." >&2
+            exit 1
+          fi
           day=$(date -u -d "$dumped" +%F)
           echo "day=$day" >> "$GITHUB_ENV"
           curl -fsSL "$url" | gunzip | target/release/wordtrail build --input - --db wordtrail.db \
-            --source "kaikki.org raw-wiktextract-data.jsonl.gz (English Wiktionary, all languages), dump of $day"
+            --source "kaikki.org raw-wiktextract-data.jsonl.gz (English Wiktionary, all languages), export Last-Modified date $day"
       - name: Summary
         run: |
           {
-            echo "wordtrail database built from the kaikki.org dump of English Wiktionary (all languages) of $day."
+            echo "wordtrail database built from the kaikki.org extraction of English Wiktionary (all languages), export Last-Modified date $day."
             echo
             echo "Licence: CC BY-SA 4.0, credit Wiktionary contributors ([NOTICE](https://github.com/onerkoray/wordtrail/blob/main/NOTICE)). Layout: [docs/DATA.md](https://github.com/onerkoray/wordtrail/blob/main/docs/DATA.md)."
             echo
@@ -65,22 +69,25 @@ jobs:
           mv wordtrail.db.gz "wordtrail-$day.db.gz"
           sha256sum "wordtrail-$day.db.gz" > "wordtrail-$day.db.gz.sha256"
       - name: Publish
+        id: publish_release
         if: env.PUBLISH == 'true'
         run: |
           tag="data-$day"
+          echo "created=false" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "$tag is already published (same dump); nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            echo "$tag already exists; skipping release and automatic Zenodo deposit." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           gh release create "$tag" "wordtrail-$day.db.gz" "wordtrail-$day.db.gz.sha256" --target "$GITHUB_SHA" \
-            --title "Data $day (English Wiktionary dump of $day)" --notes-file notes.md
+            --title "Data $day (Kaikki export of English Wiktionary)" --notes-file notes.md
+          echo "created=true" >> "$GITHUB_OUTPUT"
           gh workflow run site.yml --ref main
-      # The release's source code is archived by Zenodo's GitHub integration;
-      # the database goes to a dataset record of its own, one version per
-      # release. Needs the ZENODO_TOKEN secret; the version stays a draft for
+      # The database goes to a dataset record of its own, one version per
+      # new release; zenodo.yml handles backfill or explicit retries.
+      # Needs the ZENODO_TOKEN secret; the version stays a draft for
       # review unless the repository variable ZENODO_PUBLISH is "true".
       - name: Deposit the database on Zenodo
-        if: env.PUBLISH == 'true'
+        if: env.PUBLISH == 'true' && steps.publish_release.outputs.created == 'true'
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
           ZENODO_PUBLISH: ${{ vars.ZENODO_PUBLISH }}

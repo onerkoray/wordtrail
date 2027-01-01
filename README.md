@@ -42,9 +42,11 @@ the current dump into a queryable graph in minutes, and every edge says
 whether Wiktionary stated it or wordtrail inferred it.
 
 > **Status: v0.1, pre-release.** The first full build used the kaikki.org
-> dump of 30 October 2026 (11,071,391 entries). It took about six minutes on
-> two CPU cores and produced **4,937,883 typed edges** between 10,934,553
-> terms in 7,224 languages. 96% of the edges are stated directly by
+> export labelled 30 October 2026 (11,071,391 entries). Kaikki lists that
+> extraction date separately from its underlying 1 October 2026 English
+> Wiktionary dump ([producer metadata](https://kaikki.org/dictionary/rawdata.html)).
+> It took about six minutes on two CPU cores and produced **4,937,883 typed
+> edges** between 10,934,553 terms in 7,224 languages. 96% of the edges are stated directly by
 > Wiktionary templates; the other 4% are marked as inferred. Edge precision
 > has not been measured yet: the 300-edge review sheet is in
 > [validation/](validation/) ([plan](docs/METHODOLOGY.md#7-validation-plan)).
@@ -138,10 +140,11 @@ wordtrail trail en:yogurt
 ```
 
 The full build streams about 3 GB of compressed download and writes a
-database of about 1 GB. A ready database is published every month as a
-[release](https://github.com/onerkoray/wordtrail/releases) (`data-YYYY-MM-DD`),
-and archived on Zenodo with a DOI for each version
-([10.5281/zenodo.25034692](https://doi.org/10.5281/zenodo.25034692)).
+database of about 1 GB. A monthly build publishes a
+[release](https://github.com/onerkoray/wordtrail/releases) (`data-YYYY-MM-DD`)
+only when the export-date tag is new. Dataset versions are archived on
+Zenodo: [all versions (concept DOI)](https://doi.org/10.5281/zenodo.25034692)
+and [the 2026-10-30 version](https://doi.org/10.5281/zenodo.25034693).
 
 ## How it works
 

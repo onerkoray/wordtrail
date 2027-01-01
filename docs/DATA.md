@@ -36,13 +36,19 @@ WHERE c.lang = 'en' AND p.lang = 'ota' AND e.kind = 'borrowed';
 
 ## Releases
 
-A database is built every month from the newest kaikki.org dump and
-published as a GitHub release `data-YYYY-MM-DD`, named after the dump's
-date: `wordtrail-YYYY-MM-DD.db.gz` and its SHA-256 checksum, with the
-statistics, coverage and largest borrowing flows in the release notes.
+A monthly build uses the newest kaikki.org extraction and publishes a
+GitHub release `data-YYYY-MM-DD` only when the tag is new. The date is
+derived from the export's HTTP Last-Modified header, not the underlying
+Wiktionary dump date. Kaikki's [producer metadata](https://kaikki.org/dictionary/rawdata.html)
+lists the 30 October 2026 extraction and its 1 October 2026 dump separately.
+The existing tag and archived file identifiers remain unchanged. Each
+release contains `wordtrail-YYYY-MM-DD.db.gz` and its SHA-256 checksum,
+with statistics, coverage and borrowing flows in the release notes.
 
-Each release is also deposited on Zenodo as a new version of one dataset
-record, which gives every database a DOI:
+A newly published release is eligible for automatic deposit on Zenodo as
+a new version of one dataset record. An existing release tag is skipped;
+the separate manual Zenodo workflow handles backfill or explicit retries.
+The dataset record uses versioned DOIs:
 [10.5281/zenodo.25034692](https://doi.org/10.5281/zenodo.25034692) (all
 versions; `data-2026-10-30` is
 [10.5281/zenodo.25034693](https://doi.org/10.5281/zenodo.25034693)). Software releases (`v*` tags) are
